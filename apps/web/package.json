@@ -12,13 +12,16 @@
     "@nasa-explorer/shared": "*",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "leaflet": "^1.9.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0",
     "react-router": "^8.5.5",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/leaflet": "^1.9.23",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

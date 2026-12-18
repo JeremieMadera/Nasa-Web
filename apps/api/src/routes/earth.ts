@@ -46,6 +46,7 @@ earthRouter.get("/epic", async (req, res) => {
         caption: e.caption,
         date: e.date.replace(" ", "T") + "Z",
         imageUrl: `${EPIC}/archive/natural/${y}/${m}/${d}/jpg/${e.image}.jpg`,
+        thumbUrl: `${EPIC}/archive/natural/${y}/${m}/${d}/thumbs/${e.image}.jpg`,
         lat: e.centroid_coordinates.lat,
         lon: e.centroid_coordinates.lon,
       };
