@@ -7,6 +7,9 @@ import { MarsPage } from "./pages/MarsPage";
 import { AsteroidsPage } from "./pages/AsteroidsPage";
 import { EarthPage } from "./pages/EarthPage";
 import { NotFoundPage } from "./pages/ComingSoonPage";
+import { AuthPage } from "./pages/AuthPage";
+import { AccountPage } from "./pages/AccountPage";
+import { RequireAuth } from "./auth/RequireAuth";
 
 export default function App() {
   return (
@@ -18,6 +21,9 @@ export default function App() {
         <Route path="marte" element={<MarsPage />} />
         <Route path="asteroides" element={<AsteroidsPage />} />
         <Route path="tierra" element={<EarthPage />} />
+        <Route path="entrar" element={<AuthPage key="login" mode="login" />} />
+        <Route path="registro" element={<AuthPage key="register" mode="register" />} />
+        <Route path="cuenta" element={<RequireAuth><AccountPage /></RequireAuth>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
