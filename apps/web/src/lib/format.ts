@@ -22,3 +22,12 @@ export const PLANET_TYPE: Record<string, string> = {
   GAS_GIANT: "Gigante gaseoso",
   ICE_GIANT: "Gigante helado",
 };
+
+export function formatDateTimeUtc(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${d.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })} · ${d.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
+}
+
+export const formatDate = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
