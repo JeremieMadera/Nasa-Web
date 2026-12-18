@@ -1,4 +1,4 @@
-import type { ApiError, Apod } from "@nasa-explorer/shared";
+import type { ApiError, Apod, Planet } from "@nasa-explorer/shared";
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, { signal });
@@ -14,4 +14,5 @@ export const api = {
     get<Apod>(`/api/apod${date ? `?date=${date}` : ""}`, signal),
   apodRange: (start: string, end: string, signal?: AbortSignal) =>
     get<Apod[]>(`/api/apod/range?start=${start}&end=${end}`, signal),
+  planets: (signal?: AbortSignal) => get<Planet[]>("/api/planets", signal),
 };
