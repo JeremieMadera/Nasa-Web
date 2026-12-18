@@ -1,4 +1,6 @@
 import type { Planet } from "@nasa-explorer/shared";
+import { FavoriteButton } from "../../favorites/FavoriteButton";
+import { planetFavorite } from "../../favorites/items";
 import { PLANET_TYPE, fmt, formatPeriodDays, formatRotation, times } from "../../lib/format";
 
 export function PlanetCard({ planet, earth }: { planet: Planet; earth?: Planet }) {
@@ -26,6 +28,7 @@ export function PlanetCard({ planet, earth }: { planet: Planet; earth?: Planet }
           </span>
           <h2 className="m-0 text-[40px] font-extrabold leading-none tracking-tight">{planet.name}</h2>
         </div>
+        <div className="ml-auto"><FavoriteButton item={planetFavorite(planet)} /></div>
       </div>
       <p className="m-0 max-w-[62ch] text-[17px] leading-relaxed">{planet.description}</p>
       <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
