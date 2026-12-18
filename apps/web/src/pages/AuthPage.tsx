@@ -41,6 +41,10 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (mode === "register" && password.length < 8) {
+      setError("La contraseña tiene que tener al menos 8 caracteres.");
+      return;
+    }
     setError(null);
     setBusy(true);
     try {

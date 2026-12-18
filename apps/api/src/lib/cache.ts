@@ -59,6 +59,11 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
   return value;
 }
 
+/** Empties the in-memory level (the database level is left alone). */
+export function clearMemoryCache() {
+  memory.clear();
+}
+
 /** Deletes expired rows; run periodically. */
 export async function purgeExpired(): Promise<number> {
   const { count } = await prisma.apiCache.deleteMany({ where: { expiresAt: { lt: new Date() } } });
