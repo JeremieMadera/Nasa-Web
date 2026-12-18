@@ -16,7 +16,9 @@
     "db:migrate": "npm run prisma:migrate -w api",
     "db:seed": "npm run db:seed -w api",
     "test": "npm run test -w api && npm run test -w web",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "app:up": "docker compose --profile app up -d --build",
+    "app:down": "docker compose --profile app down"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

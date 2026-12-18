@@ -1,3 +1,6 @@
+# Development: only the database        ->  npm run db:up
+# Whole app (production build)          ->  docker compose --profile app up --build
+#                                            then open http://localhost:8080
 services:
   db:
     image: postgres:17-alpine
@@ -14,6 +17,51 @@ services:
       test: ["CMD-SHELL", "pg_isready -U nasa -d nasa_explorer"]
       interval: 5s
       retries: 10
+
+  # Applies migrations and seeds the planets, then exits.
+  migrate:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://nasa:nasa@db:5432/nasa_explorer?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    # NASA_API_KEY and JWT_SECRET come from the same file the dev server uses (never baked into the image)
+    env_file:
+      - path: apps/api/.env
+        required: false
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://nasa:nasa@db:5432/nasa_explorer?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   pgdata:
