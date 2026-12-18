@@ -1,13 +1,19 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
 import { apodRouter } from "./routes/apod.js";
+import { planetsRouter } from "./routes/planets.js";
+import { neoRouter } from "./routes/neo.js";
+import { marsRouter } from "./routes/mars.js";
+import { earthRouter } from "./routes/earth.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 
 const app = express();
 
+app.set("trust proxy", 1); // behind Vite's proxy / a load balancer: real client IP for rate limiting
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") ?? true }));
 app.use(express.json());
 
 app.get("/api/health", (_req, res) => {
@@ -17,7 +23,23 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+// Protects our NASA quota (1000 requests/hour with a personal key) from a single client.
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: 60_000,
+    limit: 120,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { status: "error", message: "Too many requests, try again in a minute" },
+  }),
+);
+
 app.use("/api/apod", apodRouter);
+app.use("/api/planets", planetsRouter);
+app.use("/api/neo", neoRouter);
+app.use("/api/mars", marsRouter);
+app.use("/api/earth", earthRouter);
 
 app.use(notFound);
 app.use(errorHandler);

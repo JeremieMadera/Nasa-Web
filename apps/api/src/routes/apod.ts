@@ -1,7 +1,8 @@
 import { Router } from "express";
 import type { Apod } from "@nasa-explorer/shared";
 import { nasaGet } from "../lib/nasa-client.js";
-import { cached } from "../lib/cache.js";
+import { cached, HOUR } from "../lib/cache.js";
+import { nasaToday as today } from "../lib/validate.js";
 import { HttpError } from "../lib/http-error.js";
 
 interface RawApod {
@@ -17,7 +18,6 @@ interface RawApod {
 
 const FIRST_APOD = "1995-06-16";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const HOUR = 60 * 60 * 1000;
 
 function toApod(r: RawApod): Apod {
   return {
@@ -41,8 +41,6 @@ function parseDate(value: unknown, name: string): string | undefined {
   return value;
 }
 
-// APOD publishes on US Eastern time; a UTC "today" can be a day ahead and NASA rejects it.
-const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
 export const apodRouter = Router();
 
