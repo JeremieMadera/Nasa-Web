@@ -132,3 +132,11 @@ export interface EarthEvent {
   sourceUrl?: string;
   closed: boolean;
 }
+
+/** A signed-in user as the API returns it (never includes the password hash). */
+export interface User {
+  id: string;
+  email: string;
+  name: string | null;
+  createdAt: string;
+}

@@ -1,13 +1,36 @@
-import type { ApiError, Apod, AsteroidFeed, EarthEvent, EpicImage, MarsPhotoPage, Planet, Rover, RoverInfo } from "@nasa-explorer/shared";
+import type { ApiError, Apod, AsteroidFeed, EarthEvent, EpicImage, MarsPhotoPage, Planet, Rover, RoverInfo, User } from "@nasa-explorer/shared";
 
-async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(path, { signal });
-  const body = await res.json().catch(() => null);
+/** An error response from our API; status lets the UI pick its own wording. */
+export class ApiRequestError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(path, init);
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error((body as ApiError | null)?.message ?? `Error ${res.status}`);
+    throw new ApiRequestError(res.status, (body as ApiError | null)?.message ?? `Error ${res.status}`);
   }
   return body as T;
 }
+
+const get = <T,>(path: string, signal?: AbortSignal) => request<T>(path, { signal });
+const send = <T,>(method: "POST" | "DELETE", path: string, body?: unknown) =>
+  request<T>(path, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+export const auth = {
+  me: (signal?: AbortSignal) => get<{ user: User }>("/api/auth/me", signal),
+  login: (email: string, password: string) => send<{ user: User }>("POST", "/api/auth/login", { email, password }),
+  register: (email: string, password: string, name?: string) =>
+    send<{ user: User }>("POST", "/api/auth/register", { email, password, name }),
+  logout: () => send<void>("POST", "/api/auth/logout"),
+};
 
 export const api = {
   apod: (date?: string, signal?: AbortSignal) =>
