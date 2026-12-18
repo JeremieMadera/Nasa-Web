@@ -115,6 +115,8 @@ export interface EpicImage {
   caption: string;
   date: string;
   imageUrl: string;
+  /** small preview (~7 KB) */
+  thumbUrl: string;
   lat: number;
   lon: number;
 }
