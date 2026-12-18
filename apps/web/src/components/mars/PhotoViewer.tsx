@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { MarsPhoto } from "@nasa-explorer/shared";
 import { formatDateTimeUtc } from "../../lib/format";
+import { FavoriteButton } from "../../favorites/FavoriteButton";
+import { marsFavorite } from "../../favorites/items";
 
 interface Props {
   photos: MarsPhoto[];
@@ -40,7 +42,7 @@ export function PhotoViewer({ photos, index, onIndex }: Props) {
     >
       {photo && (
         <div className="flex max-h-[94vh] flex-col">
-          <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
+          <div className="flex min-h-[40vh] flex-1 items-center justify-center bg-black">
             <img src={photo.fullSrc} alt={`Sol ${photo.sol}, ${photo.cameraName}`} className="max-h-[72vh] w-auto max-w-full object-contain" />
           </div>
           <div className="flex flex-wrap items-center gap-3 border-t-2 border-cream/20 p-4">
@@ -49,6 +51,7 @@ export function PhotoViewer({ photos, index, onIndex }: Props) {
               <span className="font-mono text-[13px]">Sol {photo.sol} · {formatDateTimeUtc(photo.takenAt)}</span>
             </div>
             <span className="font-mono text-[13px]">{(index ?? 0) + 1} / {photos.length}</span>
+            <FavoriteButton item={marsFavorite(photo)} variant="on-dark" />
             <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Foto anterior" className="btn-retro min-h-11 bg-cream px-4 text-ink">←</button>
             <button type="button" onClick={() => go(1)} disabled={index === photos.length - 1} aria-label="Foto siguiente" className="btn-retro min-h-11 bg-cream px-4 text-ink">→</button>
             <a href={photo.fullSrc} target="_blank" rel="noreferrer" className="btn-retro min-h-11 bg-mustard px-4 text-[15px] text-ink">Original ↗</a>

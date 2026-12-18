@@ -140,3 +140,23 @@ export interface User {
   name: string | null;
   createdAt: string;
 }
+
+export const FAVORITE_TYPES = ["APOD", "MARS_PHOTO", "ASTEROID", "PLANET", "EARTH_IMAGE"] as const;
+export type FavoriteType = (typeof FAVORITE_TYPES)[number];
+
+/** What the client sends to save something. */
+export interface NewFavorite {
+  type: FavoriteType;
+  /** id in its source: APOD date, rover photo id, NEO id, planet slug, EPIC image name */
+  externalId: string;
+  title: string;
+  subtitle?: string;
+  imageUrl?: string;
+  /** where to see it in this site, e.g. /astronomia?fecha=2026-12-01 */
+  href: string;
+}
+
+export interface Favorite extends NewFavorite {
+  id: string;
+  createdAt: string;
+}

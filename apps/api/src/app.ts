@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 import { authRouter } from "./routes/auth.js";
+import { favoritesRouter } from "./routes/favorites.js";
 import { apodRouter } from "./routes/apod.js";
 import { planetsRouter } from "./routes/planets.js";
 import { neoRouter } from "./routes/neo.js";
@@ -39,6 +40,7 @@ app.use(
 );
 
 app.use("/api/auth", authRouter);
+app.use("/api/favorites", favoritesRouter);
 app.use("/api/apod", apodRouter);
 app.use("/api/planets", planetsRouter);
 app.use("/api/neo", neoRouter);

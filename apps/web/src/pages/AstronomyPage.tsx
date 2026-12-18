@@ -7,6 +7,8 @@ import { ApodMedia } from "../components/ApodMedia";
 import { ApodText } from "../components/ApodText";
 import { RetroPlanet } from "../components/Illustrations";
 import { ErrorBox, Skeleton } from "../components/Status";
+import { FavoriteButton } from "../favorites/FavoriteButton";
+import { apodFavorite } from "../favorites/items";
 
 const ARCHIVE_DAYS = 12;
 
@@ -53,6 +55,7 @@ export function AstronomyPage() {
                 <div className="flex flex-[1_1_320px] flex-col gap-2">
                   <p className="m-0 font-mono text-[13px]">{formatLong(apod.data.date)}</p>
                   <h2 className="m-0 text-4xl font-extrabold leading-none tracking-tight">{apod.data.title}</h2>
+                  <div className="mt-3"><FavoriteButton item={apodFavorite(apod.data)} /></div>
                 </div>
                 <div className="flex-[2_1_480px]">
                   <ApodText apod={apod.data} clamp={false} />

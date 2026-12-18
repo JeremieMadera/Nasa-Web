@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { EpicImage } from "@nasa-explorer/shared";
 import { fmt, formatDateTimeUtc } from "../../lib/format";
+import { FavoriteButton } from "../../favorites/FavoriteButton";
+import { epicFavorite } from "../../favorites/items";
 
 /** EPIC full-disk images of one day: big circular view, thumbnail strip, rotation playback. */
 export function EpicViewer({ images }: { images: EpicImage[] }) {
@@ -48,6 +50,7 @@ export function EpicViewer({ images }: { images: EpicImage[] }) {
           <button type="button" onClick={() => setPlaying((p) => !p)} className="btn-retro bg-rust text-white">
             {playing ? "❚❚ Pausar" : "▶ Ver la rotación del día"}
           </button>
+          <FavoriteButton item={epicFavorite(img)} />
           <span className="font-mono text-[13px]">Foto {index + 1} de {images.length}</span>
         </div>
 

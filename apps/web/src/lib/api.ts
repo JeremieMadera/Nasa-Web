@@ -1,4 +1,4 @@
-import type { ApiError, Apod, AsteroidFeed, EarthEvent, EpicImage, MarsPhotoPage, Planet, Rover, RoverInfo, User } from "@nasa-explorer/shared";
+import type { ApiError, Apod, AsteroidFeed, EarthEvent, EpicImage, Favorite, FavoriteType, MarsPhotoPage, NewFavorite, Planet, Rover, RoverInfo, User } from "@nasa-explorer/shared";
 
 /** An error response from our API; status lets the UI pick its own wording. */
 export class ApiRequestError extends Error {
@@ -30,6 +30,13 @@ export const auth = {
   register: (email: string, password: string, name?: string) =>
     send<{ user: User }>("POST", "/api/auth/register", { email, password, name }),
   logout: () => send<void>("POST", "/api/auth/logout"),
+};
+
+export const favorites = {
+  list: (signal?: AbortSignal) => get<Favorite[]>("/api/favorites", signal),
+  add: (f: NewFavorite) => send<Favorite>("POST", "/api/favorites", f),
+  remove: (type: FavoriteType, externalId: string) =>
+    send<void>("DELETE", `/api/favorites/${type}/${encodeURIComponent(externalId)}`),
 };
 
 export const api = {

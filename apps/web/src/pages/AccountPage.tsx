@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { formatDate } from "../lib/format";
+import { FavoritesList } from "../favorites/FavoritesList";
 
 export function AccountPage() {
   const { user, logout } = useAuth();
@@ -34,9 +35,9 @@ export function AccountPage() {
         </button>
       </header>
 
-      <section className="rounded-[18px] border-2 border-ink bg-white p-8 shadow-[5px_5px_0_var(--color-ink)]">
-        <h2 className="m-0 text-3xl font-extrabold">Tus favoritos</h2>
-        <p className="m-0 mt-2 max-w-[60ch]">Muy pronto podrás guardar aquí fotos, asteroides y planetas.</p>
+      <section aria-labelledby="favs" className="flex flex-col gap-5">
+        <h2 id="favs" className="m-0 text-[44px] font-extrabold tracking-[-0.03em]">Tus favoritos</h2>
+        <FavoritesList />
       </section>
     </div>
   );

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Asteroid } from "@nasa-explorer/shared";
 import { fmt, formatDateTimeUtc } from "../../lib/format";
 import { HazardMark } from "./HazardMark";
+import { FavoriteButton } from "../../favorites/FavoriteButton";
+import { asteroidFavorite } from "../../favorites/items";
 
 type Key = "approachAt" | "name" | "diameterMaxM" | "velocityKmS" | "missDistanceKm";
 
@@ -58,6 +60,7 @@ export function AsteroidTable({ asteroids, picked }: { asteroids: Asteroid[]; pi
                 );
               })}
               <th scope="col" className="px-4 font-medium">Estado</th>
+              <th scope="col" className="px-2 font-medium"><span className="sr-only">Favorito</span></th>
             </tr>
           </thead>
           <tbody>
@@ -80,6 +83,9 @@ export function AsteroidTable({ asteroids, picked }: { asteroids: Asteroid[]; pi
                       <HazardMark hazardous={a.hazardous} />
                       {a.hazardous ? "Potencialmente peligroso" : "No peligroso"}
                     </span>
+                  </td>
+                  <td className="px-2 py-1">
+                    <FavoriteButton item={asteroidFavorite(a)} variant="compact" />
                   </td>
                 </tr>
               );
