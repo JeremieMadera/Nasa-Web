@@ -9,6 +9,8 @@ export interface Apod {
   hdUrl?: string;
   thumbnailUrl?: string;
   copyright?: string;
+  /** description of the picture for screen readers, when NASA provides a useful one */
+  alt?: string;
 }
 
 export interface ApiError {
