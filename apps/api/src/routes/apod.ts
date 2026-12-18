@@ -41,7 +41,8 @@ function parseDate(value: unknown, name: string): string | undefined {
   return value;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+// APOD publishes on US Eastern time; a UTC "today" can be a day ahead and NASA rejects it.
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
 export const apodRouter = Router();
 
