@@ -9,7 +9,7 @@ export const apodFavorite = (a: Apod): NewFavorite => ({
   externalId: a.date,
   title: a.title,
   subtitle: `Imagen del día · ${formatDate(a.date)}`,
-  imageUrl: https(a.mediaType === "image" ? a.url : a.thumbnailUrl),
+  imageUrl: https(a.thumbnailUrl ?? (a.mediaType === "image" ? a.url : undefined)),
   href: `/astronomia?fecha=${a.date}`,
 });
 

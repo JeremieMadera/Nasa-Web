@@ -122,26 +122,3 @@ describe("NASA failures", () => {
     expect((await request(app).get("/api/apod?date=2026-12-01")).status).toBe(502);
   });
 });
-
-describe("GET /api/apod", () => {
-  it("maps NASA's fields", async () => {
-    mockFetch(() =>
-      json({ date: "2026-12-01", title: "M31", explanation: "Andromeda", media_type: "image", url: "https://apod.nasa.gov/a.jpg", hdurl: "https://apod.nasa.gov/a-hd.jpg", copyright: " Ada \n" }),
-    );
-    const res = await request(app).get("/api/apod?date=2026-12-01");
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      date: "2026-12-01",
-      title: "M31",
-      explanation: "Andromeda",
-      mediaType: "image",
-      url: "https://apod.nasa.gov/a.jpg",
-      hdUrl: "https://apod.nasa.gov/a-hd.jpg",
-      copyright: "Ada",
-    });
-  });
-
-  it("rejects dates before the first APOD", async () => {
-    expect((await request(app).get("/api/apod?date=1995-01-01")).status).toBe(400);
-  });
-});

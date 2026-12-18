@@ -22,9 +22,9 @@ export async function getJson<T>(base: string, path: string, params: Params = {}
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as
-      | { msg?: string; error_message?: string; error?: { message?: string } }
+      | { msg?: string; error_message?: string; message?: string; error?: { message?: string } }
       | null;
-    const message = body?.msg ?? body?.error_message ?? body?.error?.message ?? `NASA API responded ${res.status}`;
+    const message = body?.msg ?? body?.error_message ?? body?.error?.message ?? body?.message ?? `NASA API responded ${res.status}`;
     // 4xx from NASA (bad date, unknown id...) is the caller's problem; everything else is ours.
     throw new HttpError(res.status === 400 || res.status === 404 ? res.status : 502, message);
   }

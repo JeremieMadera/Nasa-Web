@@ -83,7 +83,7 @@ export function AstronomyPage() {
 }
 
 function ArchiveCard({ apod, selected, onPick }: { apod: Apod; selected: boolean; onPick: (d: string) => void }) {
-  const src = apod.mediaType === "image" ? apod.url : apod.thumbnailUrl;
+  const src = apod.thumbnailUrl ?? (apod.mediaType === "image" ? apod.url : undefined);
   return (
     <button
       type="button"

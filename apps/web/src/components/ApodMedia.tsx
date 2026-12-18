@@ -20,12 +20,20 @@ export function ApodMedia({ apod, shape }: Props) {
     <figure className={`m-0 ${shell}`}>
       {apod && src ? (
         <a href={apod.mediaType === "video" ? apod.url : apod.hdUrl ?? apod.url} target="_blank" rel="noreferrer" className="relative block h-full">
-          <img src={src} alt={apod.title} className={fit} />
+          <img src={src} alt={apod.alt ?? apod.title} className={fit} />
           {apod.mediaType === "video" && (
             <span className="absolute inset-0 grid place-items-center">
               <span className="rounded-full border-2 border-ink bg-mustard px-5 py-2 font-mono text-sm shadow-retro">▶ Ver vídeo</span>
             </span>
           )}
+        </a>
+      ) : apod?.mediaType === "video" ? (
+        // A video with no preview image (e.g. Vimeo): still let people open it.
+        <a href={apod.url} target="_blank" rel="noreferrer" className={`relative block ${shape === "frame" ? "aspect-video" : "h-full"}`}>
+          <RetroPlanet label="" />
+          <span className="absolute inset-0 grid place-items-center">
+            <span className="rounded-full border-2 border-ink bg-mustard px-5 py-2 font-mono text-sm text-ink shadow-retro">▶ Ver vídeo</span>
+          </span>
         </a>
       ) : (
         <div className={shape === "frame" ? "aspect-video" : "h-full"}>
