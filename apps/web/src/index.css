@@ -20,6 +20,11 @@
   body {
     @apply bg-cream text-ink font-display antialiased;
   }
+  h1,
+  h2 {
+    line-height: 1.05;
+    text-wrap: balance;
+  }
   :focus-visible {
     outline: 3px solid var(--color-orange);
     outline-offset: 3px;
