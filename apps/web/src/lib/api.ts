@@ -1,4 +1,4 @@
-import type { ApiError, Apod, MarsPhotoPage, Planet, Rover, RoverInfo } from "@nasa-explorer/shared";
+import type { ApiError, Apod, AsteroidFeed, MarsPhotoPage, Planet, Rover, RoverInfo } from "@nasa-explorer/shared";
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, { signal });
@@ -15,6 +15,7 @@ export const api = {
   apodRange: (start: string, end: string, signal?: AbortSignal) =>
     get<Apod[]>(`/api/apod/range?start=${start}&end=${end}`, signal),
   planets: (signal?: AbortSignal) => get<Planet[]>("/api/planets", signal),
+  neo: (start: string, end: string, signal?: AbortSignal) => get<AsteroidFeed>(`/api/neo?start=${start}&end=${end}`, signal),
   marsRovers: (signal?: AbortSignal) => get<RoverInfo[]>("/api/mars/rovers", signal),
   marsPhotos: (q: { rover: Rover; sol?: number; camera?: string; page?: number }, signal?: AbortSignal) => {
     const params = new URLSearchParams({ rover: q.rover });
