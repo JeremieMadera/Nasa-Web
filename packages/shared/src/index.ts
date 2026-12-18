@@ -62,30 +62,51 @@ export interface AsteroidFeed {
 }
 
 // ---- Mars ----
-export const ROVERS = ["curiosity", "perseverance", "opportunity", "spirit"] as const;
+// Source: the raw-image feeds on mars.nasa.gov (the old Mars Rover Photos API was retired).
+// Only rovers that publish raw images there: Curiosity (MSL) and Perseverance (Mars 2020).
+export const ROVERS = ["curiosity", "perseverance"] as const;
 export type Rover = (typeof ROVERS)[number];
 
-export interface MarsPhoto {
-  id: number;
-  sol: number;
-  earthDate: string;
-  camera: string;
-  cameraName: string;
-  imgSrc: string;
-  rover: string;
+export interface MarsCamera {
+  code: string;
+  name: string;
 }
 
-export interface RoverManifest {
+export interface MarsPhoto {
+  id: string;
+  sol: number;
+  /** UTC timestamp when the picture was taken */
+  takenAt: string;
+  camera: string;
+  cameraName: string;
+  /** web-sized image */
+  imgSrc: string;
+  /** largest available image */
+  fullSrc: string;
+  rover: Rover;
+}
+
+export interface MarsPhotoPage {
+  rover: Rover;
+  sol: number;
+  camera?: string;
+  page: number;
+  total: number;
+  hasMore: boolean;
+  /** cameras that took pictures this sol, with how many each */
+  cameras: (MarsCamera & { count: number })[];
+  photos: MarsPhoto[];
+}
+
+export interface RoverInfo {
+  rover: Rover;
   name: string;
-  status: string;
   launchDate: string;
   landingDate: string;
-  maxSol: number;
-  maxDate: string;
-  totalPhotos: number;
-  cameras: string[];
-  /** most recent sols with photos, newest first */
-  recentSols: { sol: number; earthDate: string; totalPhotos: number; cameras: string[] }[];
+  landingSite: string;
+  latestSol: number;
+  totalImages: number;
+  cameras: MarsCamera[];
 }
 
 // ---- Earth ----

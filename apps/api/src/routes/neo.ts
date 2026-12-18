@@ -25,6 +25,18 @@ interface RawFeed {
   near_earth_objects: Record<string, RawNeo[]>;
 }
 
+const MONTHS: Record<string, string> = {
+  Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06",
+  Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12",
+};
+
+/** "2026-Dec-17 03:18" (UTC) -> "2026-12-17T03:18:00Z"; falls back to the plain date. */
+function toIso(full: string | undefined, date: string): string {
+  const m = full?.match(/^(\d{4})-([A-Z][a-z]{2})-(\d{2}) (\d{2}):(\d{2})$/);
+  const month = m && MONTHS[m[2]];
+  return m && month ? `${m[1]}-${month}-${m[3]}T${m[4]}:${m[5]}:00Z` : `${date}T00:00:00Z`;
+}
+
 function toAsteroid(n: RawNeo): Asteroid | null {
   const approach = n.close_approach_data.find((a) => a.orbiting_body === "Earth") ?? n.close_approach_data[0];
   if (!approach) return null;
@@ -35,7 +47,7 @@ function toAsteroid(n: RawNeo): Asteroid | null {
     hazardous: n.is_potentially_hazardous_asteroid,
     diameterMinM: Math.round(n.estimated_diameter.meters.estimated_diameter_min),
     diameterMaxM: Math.round(n.estimated_diameter.meters.estimated_diameter_max),
-    approachAt: approach.close_approach_date_full ?? approach.close_approach_date,
+    approachAt: toIso(approach.close_approach_date_full, approach.close_approach_date),
     velocityKmS: Number(approach.relative_velocity.kilometers_per_second),
     missDistanceKm: Number(approach.miss_distance.kilometers),
     missDistanceLunar: Number(approach.miss_distance.lunar),
