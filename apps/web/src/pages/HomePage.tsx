@@ -6,6 +6,8 @@ import { ApodMedia } from "../components/ApodMedia";
 import { ApodText } from "../components/ApodText";
 import { ModuleGrid } from "../components/ModuleGrid";
 import { ErrorBox, Skeleton } from "../components/Status";
+import { FavoriteButton } from "../favorites/FavoriteButton";
+import { apodFavorite } from "../favorites/items";
 
 export function HomePage() {
   const { data: apod, error, loading, retry } = useFetch("apod:today", (signal) => api.apod(undefined, signal));
@@ -19,7 +21,12 @@ export function HomePage() {
           </p>
 
           {error ? (
-            <ErrorBox message={error} onRetry={retry} />
+            <>
+              <h1 className="m-0 text-5xl font-extrabold leading-[0.95] tracking-[-0.035em] text-balance md:text-[80px]">
+                Explora el espacio con datos de la NASA
+              </h1>
+              <ErrorBox message={error} onRetry={retry} />
+            </>
           ) : loading && !apod ? (
             <>
               <Skeleton className="h-36 w-full" />
@@ -38,9 +45,7 @@ export function HomePage() {
                 <Link to="/astronomia" className="btn-retro bg-mustard text-ink">
                   Ver archivo
                 </Link>
-                <button type="button" disabled title="Los favoritos llegan en la Fase 4" className="btn-retro bg-white text-ink">
-                  Guardar ★
-                </button>
+                <FavoriteButton item={apodFavorite(apod)} />
               </div>
             </>
           ) : null}
