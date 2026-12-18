@@ -1,13 +1,81 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+/// Accounts (auth arrives in Phase 4).
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime   @default(now())
+  favorites    Favorite[]
+}
+
+enum FavoriteType {
+  APOD
+  MARS_PHOTO
+  ASTEROID
+  PLANET
+  EARTH_IMAGE
+}
+
+/// Something a user saved. externalId is the item's id in its source
+/// (APOD date, rover photo id, NEO id, planet slug, EPIC image name).
+model Favorite {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       FavoriteType
+  externalId String
+  title      String
+  imageUrl   String?
+  data       Json?
+  createdAt  DateTime     @default(now())
+
+  @@unique([userId, type, externalId])
+  @@index([userId, createdAt])
+}
+
+/// Second cache level for NASA responses, so they survive API restarts.
+model ApiCache {
+  key       String   @id
+  value     Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+enum PlanetType {
+  ROCKY
+  GAS_GIANT
+  ICE_GIANT
+}
+
+/// Static planet data, seeded from the NASA Planetary Fact Sheet.
+model Planet {
+  slug                String     @id
+  order               Int        @unique
+  name                String
+  type                PlanetType
+  description         String
+  diameterKm          Int
+  /// 10^24 kg
+  mass                Float
+  /// million km
+  distanceFromSunMkm  Float
+  orbitalPeriodDays   Float
+  /// sidereal rotation, hours; negative = retrograde
+  rotationPeriodHours Float
+  moons               Int
+  meanTemperatureC    Int
+  gravity             Float
+  color               String
 }
