@@ -7,8 +7,19 @@ import { ErrorBox, Skeleton } from "../components/Status";
 import { StatTiles } from "../components/neo/StatTiles";
 import { ApproachChart } from "../components/neo/ApproachChart";
 import { AsteroidTable } from "../components/neo/AsteroidTable";
+import { AsteroidCard } from "../components/neo/AsteroidCard";
+import type { Asteroid } from "@nasa-explorer/shared";
 
 const DAYS = 7; // NeoWs allows at most 7 days per request
+const CLOSEST = 6;
+
+/** The closest passes, plus any "potentially hazardous" one, nearest first. */
+export function featured(asteroids: Asteroid[]): Asteroid[] {
+  const byDistance = [...asteroids].sort((a, b) => a.missDistanceKm - b.missDistanceKm);
+  const closest = byDistance.slice(0, CLOSEST);
+  const watched = byDistance.filter((a) => a.hazardous && !closest.includes(a));
+  return [...closest, ...watched].sort((a, b) => a.missDistanceKm - b.missDistanceKm);
+}
 const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
 export function AsteroidsPage() {
@@ -26,9 +37,10 @@ export function AsteroidsPage() {
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
           <p className="m-0 font-mono text-[13px]">05 · ASTEROIDES</p>
-          <h1 className="m-0 text-5xl font-extrabold tracking-[-0.035em] md:text-[64px]">Objetos cercanos a la Tierra</h1>
+          <h1 className="m-0 text-5xl font-extrabold tracking-[-0.035em] md:text-[64px]">Lo que pasa cerca de la Tierra</h1>
           <p className="m-0 max-w-[62ch] text-[19px] leading-relaxed">
-            Asteroides que pasan cerca de nuestro planeta del {formatLong(start)} al {formatLong(end)}, según el seguimiento de la NASA.
+            Asteroides que pasan cerca de nuestro planeta del {formatLong(start)} al {formatLong(end)}, según el seguimiento de la NASA, explicados
+            con comparaciones que se pueden imaginar.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono text-sm">
@@ -53,25 +65,44 @@ export function AsteroidsPage() {
         </>
       ) : (
         <>
-          <StatTiles asteroids={feed.data.asteroids} />
-
-          <section aria-labelledby="chart" className="flex flex-col gap-5">
-            <h2 id="chart" className="m-0 text-[44px] font-extrabold tracking-[-0.03em]">¿A qué distancia pasan?</h2>
-            <ApproachChart asteroids={feed.data.asteroids} start={start} days={DAYS} onPick={setPicked} />
-          </section>
-
-          <section aria-labelledby="list" className="flex flex-col gap-5">
-            <h2 id="list" className="m-0 text-[44px] font-extrabold tracking-[-0.03em]">Todos los objetos</h2>
-            <AsteroidTable asteroids={feed.data.asteroids} picked={picked} />
-          </section>
-
-          <aside className="rounded-[18px] border-2 border-ink bg-teal p-6 text-white shadow-[5px_5px_0_var(--color-ink)]">
-            <h2 className="m-0 text-2xl font-extrabold">¿Qué significa “potencialmente peligroso”?</h2>
-            <p className="m-0 mt-2 max-w-[70ch] leading-relaxed">
-              Es una etiqueta técnica: el asteroide mide más de unos 140 m y su órbita se acerca a menos de 7,5 millones de km de la de la Tierra.
-              No quiere decir que vaya a chocar: según la NASA, ningún asteroide conocido supone un riesgo significativo de impacto en los próximos 100 años.
+          <aside aria-labelledby="worry" className="flex flex-col gap-2 rounded-[18px] border-2 border-ink bg-teal p-6 text-white shadow-[5px_5px_0_var(--color-ink)]">
+            <h2 id="worry" className="m-0 text-2xl font-extrabold">¿Hay que preocuparse?</h2>
+            <p className="m-0 max-w-[70ch] leading-relaxed">
+              No. “Cerca” en el espacio sigue siendo muy lejos: la mayoría pasa a varias veces la distancia de la Luna. Según la NASA, ningún
+              asteroide conocido tiene un riesgo significativo de chocar con la Tierra en los próximos 100 años.
+            </p>
+            <p className="m-0 max-w-[70ch] leading-relaxed">
+              Y no los busques esta noche: casi ninguno se puede ver a simple vista, ni siquiera los más cercanos. Se descubren y siguen con telescopios.
             </p>
           </aside>
+
+          <StatTiles asteroids={feed.data.asteroids} />
+
+          <section aria-labelledby="closest" className="flex flex-col gap-5">
+            <h2 id="closest" className="m-0 text-[36px] font-extrabold tracking-[-0.03em] md:text-[44px]">Los que pasan más cerca</h2>
+            {feed.data.asteroids.length === 0 ? (
+              <p className="m-0">Ningún asteroide registrado pasa cerca en estas fechas.</p>
+            ) : (
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-[18px]">
+                {featured(feed.data.asteroids).map((a) => <AsteroidCard key={a.id} asteroid={a} />)}
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="data" className="flex flex-col gap-10">
+            <div className="flex flex-col gap-2">
+              <h2 id="data" className="m-0 text-[36px] font-extrabold tracking-[-0.03em] md:text-[44px]">Datos completos</h2>
+              <p className="m-0 max-w-[62ch] leading-relaxed">Todos los objetos de la semana, para quien quiera las cifras exactas.</p>
+            </div>
+            <div className="flex flex-col gap-5">
+              <h3 className="m-0 text-2xl font-extrabold">¿A qué distancia pasan?</h3>
+              <ApproachChart asteroids={feed.data.asteroids} start={start} days={DAYS} onPick={setPicked} />
+            </div>
+            <div className="flex flex-col gap-5">
+              <h3 className="m-0 text-2xl font-extrabold">Todos los objetos</h3>
+              <AsteroidTable asteroids={feed.data.asteroids} picked={picked} />
+            </div>
+          </section>
         </>
       )}
     </div>
