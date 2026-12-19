@@ -162,3 +162,81 @@ export interface Favorite extends NewFavorite {
   id: string;
   createdAt: string;
 }
+
+// ---- Night sky ("Esta noche") ----
+/** A moment seen from the observer: ISO time (UTC) plus where to look. */
+export interface SkyPosition {
+  at: string;
+  /** degrees above the horizon */
+  altitude: number;
+  /** degrees clockwise from north (0 = N, 90 = E) */
+  azimuth: number;
+}
+
+export const MOON_PHASES = [
+  "new",
+  "waxing-crescent",
+  "first-quarter",
+  "waxing-gibbous",
+  "full",
+  "waning-gibbous",
+  "last-quarter",
+  "waning-crescent",
+] as const;
+export type MoonPhase = (typeof MOON_PHASES)[number];
+
+export interface SunNight {
+  /** null when the Sun does not set (or rise) that night: polar day or night */
+  set: string | null;
+  rise: string | null;
+  /** astronomical darkness (Sun 18° below the horizon); null if the sky never gets fully dark */
+  darkStart: string | null;
+  darkEnd: string | null;
+}
+
+export interface MoonNight {
+  rise: string | null;
+  set: string | null;
+  phase: MoonPhase;
+  /** fraction of the disc that is lit, 0–1 */
+  illumination: number;
+}
+
+export interface PlanetVisibility {
+  /** same slug as /api/planets */
+  slug: string;
+  name: string;
+  visible: boolean;
+  /** first and last moment it is above 10° with the sky dark enough (Sun below -6°) */
+  from: string | null;
+  to: string | null;
+  /** highest point during that window */
+  best: SkyPosition | null;
+  magnitude: number;
+}
+
+export interface IssPass {
+  start: SkyPosition;
+  peak: SkyPosition;
+  end: SkyPosition;
+}
+
+/** One hour of the night, used to cross the sky with the weather. */
+export interface SkyHour {
+  at: string;
+  sunAltitude: number;
+  moonAltitude: number;
+}
+
+export interface NightSky {
+  /** local date the night starts on (YYYY-MM-DD) */
+  date: string;
+  timeZone: string;
+  lat: number;
+  lon: number;
+  sun: SunNight;
+  moon: MoonNight;
+  planets: PlanetVisibility[];
+  /** hourly from local noon to the next local noon */
+  hours: SkyHour[];
+}
