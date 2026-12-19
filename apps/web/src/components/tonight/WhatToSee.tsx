@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { IssPass, PlanetVisibility, Tonight } from "@nasa-explorer/shared";
 import { MOON_INTERFERENCE, MOON_PHASE_NAMES, altitudeWords, brightnessWords, compass, formatNight, formatTime } from "../../lib/sky";
@@ -17,6 +18,24 @@ function Arrow({ azimuth }: { azimuth: number }) {
   );
 }
 
+/**
+ * Where and when to look, worded by how the planet moves that night: one still rising at dawn is
+ * highest just before it gets light, one setting after dusk is best as soon as it is dark.
+ */
+export function whereToLook(p: PlanetVisibility, tz: string): ReactNode {
+  const best = p.best!;
+  const dir = <strong>{compass(best.azimuth)}</strong>;
+  const height = `${altitudeWords(best.altitude)} (${Math.round(best.altitude)}°)`;
+  const at = formatTime(best.at, tz);
+  if (best.at === p.to && p.from !== p.to) {
+    return <>Sube durante la madrugada: búscalo hacia el {dir} justo antes de que aclare, cuando está {height}, hacia las {at}.</>;
+  }
+  if (best.at === p.from && p.from !== p.to) {
+    return <>Se va poniendo: búscalo apenas oscurezca, hacia el {dir}, {height} a las {at}.</>;
+  }
+  return <>Mira hacia el {dir}, {height} hacia las {at}.</>;
+}
+
 function PlanetCard({ p, tz }: { p: PlanetVisibility; tz: string }) {
   const best = p.best!;
   return (
@@ -30,9 +49,7 @@ function PlanetCard({ p, tz }: { p: PlanetVisibility; tz: string }) {
         </div>
         <Arrow azimuth={best.azimuth} />
       </div>
-      <p className="m-0 leading-snug">
-        Mira hacia el <strong>{compass(best.azimuth)}</strong>, {altitudeWords(best.altitude)} ({Math.round(best.altitude)}°) hacia las {formatTime(best.at, tz)}.
-      </p>
+      <p className="m-0 leading-snug">{whereToLook(p, tz)}</p>
       <p className="m-0 font-mono text-[12px]">Brillo: {brightnessWords(p.magnitude)}</p>
       <Link to={`/sistema-solar?planeta=${p.slug}`} className="mt-auto self-start font-mono text-[13px] underline underline-offset-4">
         Conocer {p.name} →

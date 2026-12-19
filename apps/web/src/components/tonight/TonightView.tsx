@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { api } from "../../lib/api";
 import { useFetch } from "../../hooks/useFetch";
@@ -15,11 +16,28 @@ const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.t
 
 const h2 = "m-0 text-[36px] font-extrabold tracking-[-0.03em] md:text-[44px]";
 
-function Results({ place, date, setDate }: { place: ChosenPlace; date: string | null; setDate: (d: string | null) => void }) {
+interface ResultsProps {
+  place: ChosenPlace;
+  date: string | null;
+  setDate: (d: string | null) => void;
+  /** bumped when the user picks a place: focus moves to the answer once it arrives */
+  focusToken: number;
+}
+
+function Results({ place, date, setDate, focusToken }: ResultsProps) {
   const key = `tonight:${place.lat}:${place.lon}:${date ?? "now"}`;
   const { data, error, loading, retry } = useFetch(key, (signal) =>
     api.tonight({ lat: place.lat, lon: place.lon, date: date ?? undefined, tz: place.timeZone ?? browserTimeZone() }, signal),
   );
+
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focused = useRef(0);
+  useEffect(() => {
+    if (data && focusToken > focused.current) {
+      focused.current = focusToken;
+      heading.current?.focus();
+    }
+  }, [data, focusToken]);
 
   if (error) {
     return (
@@ -57,7 +75,7 @@ function Results({ place, date, setDate }: { place: ChosenPlace; date: string | 
             {otherZone ? ` · horas de ${data.location.timeZone.replace(/_/g, " ")}` : ""}
           </p>
         </div>
-        <h1 id="verdict" className="m-0 max-w-[22ch] text-5xl font-extrabold leading-[0.95] tracking-[-0.035em] md:text-[72px]">
+        <h1 id="verdict" ref={heading} tabIndex={-1} className="m-0 max-w-[22ch] text-5xl font-extrabold leading-[0.95] tracking-[-0.035em] md:text-[72px]">
           {data.headline}
         </h1>
         {!data.sources.weather && (
@@ -100,7 +118,12 @@ function Results({ place, date, setDate }: { place: ChosenPlace; date: string | 
 
 /** "What can I see in the sky tonight from here?" — the app's main view. */
 export function TonightView() {
-  const [place, setPlace] = useChosenPlace();
+  const [place, storeChoice] = useChosenPlace();
+  const [focusToken, setFocusToken] = useState(0);
+  const setPlace = (p: ChosenPlace) => {
+    storeChoice(p);
+    setFocusToken((t) => t + 1);
+  };
   const [params, setParams] = useSearchParams();
   const date = isDate(params.get("fecha")) ? params.get("fecha") : null;
   const setDate = (d: string | null) => setParams(d ? { fecha: d } : {});
@@ -121,7 +144,7 @@ export function TonightView() {
       )}
       <LocationPicker key={place ? `${place.lat},${place.lon}` : "none"} place={place} onChange={setPlace} />
       <SavedPlaces place={place} onPick={setPlace} />
-      {place && <Results place={place} date={date} setDate={setDate} />}
+      {place && <Results place={place} date={date} setDate={setDate} focusToken={focusToken} />}
     </div>
   );
 }

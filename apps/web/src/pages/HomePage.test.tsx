@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 import type { NightOutlook, Tonight } from "@nasa-explorer/shared";
 import { mockApi, renderApp, signedIn, signedOut } from "../test/utils";
 import { HomePage } from "./HomePage";
+import { expectNoA11yViolations } from "../test/axe";
+import { whereToLook } from "../components/tonight/WhatToSee";
+import { render } from "@testing-library/react";
 
 const TZ = "America/Santiago";
 const night = (date: string, verdict: NightOutlook["verdict"], extra: Partial<NightOutlook> = {}): NightOutlook => ({
@@ -83,7 +86,7 @@ describe("HomePage · Esta noche", () => {
 
     const see = screen.getByRole("region", { name: "Qué mirar" });
     expect(within(see).getByRole("heading", { name: "Saturno" })).toBeInTheDocument();
-    expect(within(see).getByText(/Mira hacia el/)).toHaveTextContent("Mira hacia el noroeste, alto en el cielo (53°) hacia las 21:30.");
+    expect(within(see).getByText(/búscalo apenas oscurezca/)).toHaveTextContent("Se va poniendo: búscalo apenas oscurezca, hacia el noroeste, alto en el cielo (53°) a las 21:30.");
     expect(within(see).getByText(/Aparece a las 23:45 por el sur/)).toBeInTheDocument();
     expect(within(see).getByText(/Paso bajo y corto/)).toBeInTheDocument();
     expect(within(see).getByText(/No se ven esta noche: Mercurio/)).toBeInTheDocument();
@@ -176,5 +179,48 @@ describe("HomePage · Esta noche", () => {
     mockApi({ ...signedOut, "GET /api/neo": () => neo });
     renderApp(<HomePage />);
     expect(await screen.findByRole("link", { name: "Entra" })).toHaveAttribute("href", "/entrar?next=%2F");
+  });
+
+  it("has no accessibility violations once the night is shown", async () => {
+    localStorage.setItem(PLACE_KEY, JSON.stringify({ name: "Santiago", lat: -33.45, lon: -70.67, timeZone: TZ }));
+    mockApi({ ...signedOut, "GET /api/neo": () => neo, "GET /api/tonight": () => ({ status: 200, body: tonight() }) });
+    renderApp(<HomePage />);
+    await screen.findByRole("region", { name: "Qué mirar" });
+    await expectNoA11yViolations();
+  });
+
+  it("moves focus to the answer after choosing a place", async () => {
+    mockApi({
+      ...signedOut,
+      "GET /api/neo": () => neo,
+      "GET /api/places": () => ({ status: 200, body: [{ name: "Santiago", region: "", country: "Chile", lat: -33.45, lon: -70.67, timeZone: TZ }] }),
+      "GET /api/tonight": () => ({ status: 200, body: tonight() }),
+    });
+    const user = userEvent.setup();
+    renderApp(<HomePage />);
+    await user.type(screen.getByLabelText("O busca una ciudad"), "Santiago");
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    await user.click(await screen.findByRole("button", { name: /Santiago/ }));
+    const answer = await screen.findByRole("heading", { level: 1, name: /Buena noche/ });
+    await waitFor(() => expect(answer).toHaveFocus());
+  });
+});
+
+describe("whereToLook", () => {
+  const planet = (from: string, best: string, to: string) => ({
+    slug: "jupiter", name: "Júpiter", visible: true, magnitude: -2.3, from, to,
+    best: { at: best, altitude: 43.2, azimuth: 0 },
+  });
+  const text = (p: ReturnType<typeof planet>) => render(<p>{whereToLook(p, TZ)}</p>).container.textContent;
+
+  it("still rising at dawn: look just before it gets light", () => {
+    expect(text(planet("2026-12-19T04:20:00.000Z", "2026-12-19T08:50:00.000Z", "2026-12-19T08:50:00.000Z"))).toBe(
+      "Sube durante la madrugada: búscalo hacia el norte justo antes de que aclare, cuando está a media altura (43°), hacia las 05:50.",
+    );
+  });
+  it("highest in the middle of the night: when and where", () => {
+    expect(text(planet("2026-12-19T00:00:00.000Z", "2026-12-19T03:00:00.000Z", "2026-12-19T06:00:00.000Z"))).toBe(
+      "Mira hacia el norte, a media altura (43°) hacia las 00:00.",
+    );
   });
 });
