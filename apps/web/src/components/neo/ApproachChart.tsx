@@ -45,7 +45,7 @@ export function ApproachChart({ asteroids, start, days, onPick }: Props) {
         </span>
       </figcaption>
       <p className="m-0 font-mono text-[12px] sm:hidden" aria-hidden="true">Desliza el gráfico hacia los lados para verlo entero →</p>
-      <div className="overflow-x-auto rounded-[18px] border-2 border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)]">
+      <div tabIndex={0} role="region" aria-label="Gráfico de distancias, desplazable hacia los lados" className="overflow-x-auto rounded-[18px] border-2 border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)]">
        <div className="relative min-w-[640px]">
         <svg viewBox={`0 0 ${W} ${height}`} className="block h-auto w-full" role="img" aria-label="Distancia de paso de cada asteroide por día. Los datos completos están en la tabla de abajo." onMouseLeave={() => setHover(null)}>
           {/* gridlines + ticks */}

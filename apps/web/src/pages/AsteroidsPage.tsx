@@ -36,7 +36,7 @@ export function AsteroidsPage() {
     <div className="flex flex-col gap-12">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <p className="m-0 font-mono text-[13px]">05 · ASTEROIDES</p>
+          <p className="m-0 font-mono text-[13px]">LO QUE PASA CERCA</p>
           <h1 className="m-0 text-5xl font-extrabold tracking-[-0.035em] md:text-[64px]">Lo que pasa cerca de la Tierra</h1>
           <p className="m-0 max-w-[62ch] text-[19px] leading-relaxed">
             Asteroides que pasan cerca de nuestro planeta del {formatLong(start)} al {formatLong(end)}, según el seguimiento de la NASA, explicados

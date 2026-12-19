@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { api } from "../lib/api";
 import { useFetch } from "../hooks/useFetch";
 import { ErrorBox, Skeleton } from "../components/Status";
@@ -37,8 +37,12 @@ export function SolarSystemPage() {
   return (
     <div className="flex flex-col gap-14">
       <header className="flex flex-col gap-2">
-        <p className="m-0 font-mono text-[13px]">02 · SISTEMA SOLAR</p>
+        <p className="m-0 font-mono text-[13px]">EXPLORAR · SISTEMA SOLAR</p>
         <h1 className="m-0 text-5xl font-extrabold tracking-[-0.035em] md:text-[64px]">Los ocho planetas</h1>
+        <p className="m-0 text-[17px]">
+          ¿Cuáles puedes ver hoy desde donde estás?{" "}
+          <Link to="/" className="font-extrabold underline underline-offset-4">Míralo en Esta noche →</Link>
+        </p>
       </header>
 
       {error ? (

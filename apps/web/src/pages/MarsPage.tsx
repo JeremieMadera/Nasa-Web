@@ -51,7 +51,7 @@ export function MarsPage() {
   return (
     <div className="flex flex-col gap-12">
       <header className="flex flex-col gap-2">
-        <p className="m-0 font-mono text-[13px]">03 · MARTE</p>
+        <p className="m-0 font-mono text-[13px]">EXPLORAR · MARTE</p>
         <h1 className="m-0 text-5xl font-extrabold tracking-[-0.035em] md:text-[64px]">Fotos desde Marte</h1>
         <p className="m-0 max-w-[60ch] text-[19px] leading-relaxed">
           Imágenes en bruto, tal como llegan de los rovers. Se organizan por <strong>sol</strong>, el día marciano: dura 24 h 39 min.

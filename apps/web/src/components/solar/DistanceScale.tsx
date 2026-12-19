@@ -43,7 +43,7 @@ export function DistanceScale({ planets, selected, onSelect }: { planets: Planet
           ))}
         </div>
       </div>
-      <div className="overflow-x-auto rounded-[18px] border-2 border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)]">
+      <div tabIndex={0} role="region" aria-label="Escala de distancias al Sol, desplazable hacia los lados" className="overflow-x-auto rounded-[18px] border-2 border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)]">
         <svg viewBox={`0 0 ${W} 200`} className="block h-auto w-full min-w-[760px]" role="img" aria-labelledby="dist-title">
           <title id="dist-title">Distancia media de cada planeta al Sol</title>
           {/* Sun at the origin on the linear scale */}

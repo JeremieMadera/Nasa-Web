@@ -44,7 +44,7 @@ export function EarthPage() {
   return (
     <div className="flex flex-col gap-16">
       <header className="flex flex-col gap-2">
-        <p className="m-0 font-mono text-[13px]">04 · TIERRA</p>
+        <p className="m-0 font-mono text-[13px]">EXPLORAR · TIERRA</p>
         <h1 className="m-0 text-5xl font-extrabold tracking-[-0.035em] md:text-[64px]">La Tierra vista desde el espacio</h1>
       </header>
 
