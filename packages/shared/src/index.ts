@@ -240,3 +240,58 @@ export interface NightSky {
   /** hourly from local noon to the next local noon */
   hours: SkyHour[];
 }
+
+// ---- Tonight: sky + weather ----
+export interface CloudHour {
+  at: string;
+  /** % of the sky covered; null when there is no forecast for that hour */
+  cloudCover: number | null;
+}
+
+/** great: clear and moonless · good: clear for 2 h or more · fair: some gaps · poor: cloudy · unknown: no forecast · bright: never gets dark */
+export type Verdict = "great" | "good" | "fair" | "poor" | "unknown" | "bright";
+
+/** How much the Moon washes out faint objects during the dark hours. */
+export type MoonInterference = "none" | "some" | "strong";
+
+export interface ObservingWindow {
+  start: string;
+  end: string;
+  /** average cloud cover in the window, % */
+  cloudCover: number;
+}
+
+export interface NightOutlook {
+  date: string;
+  verdict: Verdict;
+  window: ObservingWindow | null;
+  moonInterference: MoonInterference;
+  /** average cloud cover over the dark hours, %; null without forecast */
+  cloudCover: number | null;
+  moonPhase: MoonPhase;
+  issPasses: number;
+}
+
+export interface Tonight {
+  location: { lat: number; lon: number; timeZone: string };
+  sky: NightSky;
+  /** aligned with sky.hours */
+  clouds: CloudHour[];
+  /** null when the ISS orbit could not be fetched */
+  iss: IssPass[] | null;
+  /** the selected night first, then the next six */
+  nights: NightOutlook[];
+  /** one sentence, in Spanish: "Buena noche para observar entre las 21 y las 23 h" */
+  headline: string;
+  sources: { weather: boolean; iss: boolean };
+}
+
+export interface Place {
+  name: string;
+  /** region and country, for telling places with the same name apart */
+  region: string;
+  country: string;
+  lat: number;
+  lon: number;
+  timeZone: string;
+}
