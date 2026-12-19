@@ -28,9 +28,9 @@ export function RoverPicker({ rovers, selected, onSelect }: { rovers: RoverInfo[
             </span>
             <span className="text-[36px] font-extrabold leading-none tracking-tight">{r.name}</span>
             <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[13px]">
-              <div><dt className="opacity-80">Aterrizaje</dt><dd className="m-0 font-display text-[15px] font-extrabold">{formatDate(r.landingDate)}</dd></div>
-              <div><dt className="opacity-80">Último sol</dt><dd className="m-0 font-display text-[15px] font-extrabold">{fmt(r.latestSol)}</dd></div>
-              <div className="col-span-2"><dt className="opacity-80">Imágenes publicadas</dt><dd className="m-0 font-display text-[15px] font-extrabold">{fmt(r.totalImages)}</dd></div>
+              <div><dt>Aterrizaje</dt><dd className="m-0 font-display text-[15px] font-extrabold">{formatDate(r.landingDate)}</dd></div>
+              <div><dt>Último sol</dt><dd className="m-0 font-display text-[15px] font-extrabold">{fmt(r.latestSol)}</dd></div>
+              <div className="col-span-2"><dt>Imágenes publicadas</dt><dd className="m-0 font-display text-[15px] font-extrabold">{fmt(r.totalImages)}</dd></div>
             </dl>
           </button>
         );

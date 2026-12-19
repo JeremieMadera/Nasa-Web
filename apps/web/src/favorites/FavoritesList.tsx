@@ -62,7 +62,8 @@ function FavoriteCard({ fav }: { fav: Favorite }) {
   const [failed, setFailed] = useState(false);
   return (
     <li className="flex flex-col overflow-hidden rounded-[18px] border-2 border-ink bg-white shadow-[5px_5px_0_var(--color-ink)]">
-      <Link to={fav.href} className="block aspect-[4/3] overflow-hidden border-b-2 border-ink bg-ink">
+      {/* The picture repeats the title link below: hidden from screen readers and skipped by Tab. */}
+      <Link to={fav.href} aria-hidden="true" tabIndex={-1} className="block aspect-[4/3] overflow-hidden border-b-2 border-ink bg-ink">
         {fav.imageUrl ? (
           <img src={fav.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (

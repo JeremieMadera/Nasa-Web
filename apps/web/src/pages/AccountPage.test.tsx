@@ -3,6 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Favorite, ObservingSite } from "@nasa-explorer/shared";
 import { mockApi, renderApp, signedIn } from "../test/utils";
+import { expectNoA11yViolations } from "../test/axe";
 import { AccountPage } from "./AccountPage";
 
 const casa: ObservingSite = { id: "s1", name: "Casa", lat: -33.45, lon: -70.67, timeZone: "America/Santiago", createdAt: "2026-12-18T00:00:00Z" };
@@ -33,6 +34,7 @@ describe("AccountPage", () => {
     const favs = screen.getByRole("region", { name: "Tus favoritos" });
     expect(await within(favs).findByRole("link", { name: "Saturno" })).toBeInTheDocument();
     expect(within(favs).queryByText("1998 WT24")).not.toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it("'Ver esta noche' opens tonight's sky for that place", async () => {

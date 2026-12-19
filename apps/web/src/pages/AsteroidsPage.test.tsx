@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Asteroid } from "@nasa-explorer/shared";
 import { mockApi, renderApp, signedIn, signedOut } from "../test/utils";
+import { expectNoA11yViolations } from "../test/axe";
 import { AsteroidsPage, featured } from "./AsteroidsPage";
 
 const rock = (id: string, lunar: number, extra: Partial<Asteroid> = {}): Asteroid => ({
@@ -50,6 +51,7 @@ describe("AsteroidsPage", () => {
     // The full data stays available.
     expect(screen.getByRole("heading", { name: "Datos completos" })).toBeInTheDocument();
     expect(screen.getByRole("table")).toBeInTheDocument();
+    await expectNoA11yViolations();
   });
 
   it("sends signed-out users to sign in when they try to follow one", async () => {

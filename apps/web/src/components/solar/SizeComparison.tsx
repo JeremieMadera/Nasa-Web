@@ -21,7 +21,7 @@ export function SizeComparison({ planets, selected, onSelect }: { planets: Plane
 
   return (
     <figure className="m-0 flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-[18px] border-2 border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)]">
+      <div tabIndex={0} role="region" aria-label="Comparación de tamaños, desplazable hacia los lados" className="overflow-x-auto rounded-[18px] border-2 border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)]">
         <svg viewBox={`-4 0 ${width + 8} ${BASE + 64}`} className="block h-auto w-full min-w-[860px]" role="img" aria-labelledby="size-title">
           <title id="size-title">Diámetro de los ocho planetas a escala real</title>
           <line x1={-4} x2={width + 4} y1={BASE} y2={BASE} className="stroke-ink/25" strokeWidth={1} />
