@@ -14,7 +14,7 @@ export function ModuleGrid({ title = "Elige tu misión" }: { title?: string }) {
             to={m.path}
             className={`flex min-h-[220px] flex-col gap-3 rounded-[18px] border-2 border-ink p-[22px] shadow-[5px_5px_0_var(--color-ink)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${m.card}`}
           >
-            <span className="font-mono text-[13px]">{m.n}</span>
+            <span className="font-mono text-[13px]">EXPLORAR · {m.n}</span>
             <span className="text-[28px] font-extrabold leading-none tracking-tight">{m.title}</span>
             <span className="flex-1 text-[15px] leading-snug">{m.desc}</span>
             <span className="font-mono text-[13px]">Explorar →</span>

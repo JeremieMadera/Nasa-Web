@@ -29,7 +29,7 @@ export function AstronomyPage() {
     <div className="flex flex-col gap-14">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <p className="m-0 font-mono text-[13px]">01 · ASTRONOMÍA</p>
+          <p className="m-0 font-mono text-[13px]">EXPLORAR · ASTRONOMÍA</p>
           <h1 className="m-0 text-5xl font-extrabold tracking-[-0.035em] md:text-[64px]">Imagen del día</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono text-sm">
