@@ -60,7 +60,7 @@ export function AsteroidTable({ asteroids, picked }: { asteroids: Asteroid[]; pi
                 );
               })}
               <th scope="col" className="px-4 font-medium">Estado</th>
-              <th scope="col" className="px-2 font-medium"><span className="sr-only">Favorito</span></th>
+              <th scope="col" className="px-2 font-medium"><span className="sr-only">Seguir</span></th>
             </tr>
           </thead>
           <tbody>
@@ -85,7 +85,7 @@ export function AsteroidTable({ asteroids, picked }: { asteroids: Asteroid[]; pi
                     </span>
                   </td>
                   <td className="px-2 py-1">
-                    <FavoriteButton item={asteroidFavorite(a)} variant="compact" />
+                    <FavoriteButton item={asteroidFavorite(a)} variant="compact" verb="follow" />
                   </td>
                 </tr>
               );

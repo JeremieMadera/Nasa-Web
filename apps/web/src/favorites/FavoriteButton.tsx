@@ -8,6 +8,8 @@ interface Props {
   item: NewFavorite;
   /** compact = icon only (tables, tight spots); on-dark = for dark backgrounds */
   variant?: "default" | "compact" | "on-dark";
+  /** "follow" words it as following (asteroids) instead of saving */
+  verb?: "save" | "follow";
 }
 
 export function Star({ filled, className = "" }: { filled: boolean; className?: string }) {
@@ -24,7 +26,7 @@ export function Star({ filled, className = "" }: { filled: boolean; className?: 
 }
 
 /** Saves/removes a favorite. Signed-out users are sent to sign in and brought back. */
-export function FavoriteButton({ item, variant = "default" }: Props) {
+export function FavoriteButton({ item, variant = "default", verb = "save" }: Props) {
   const { user } = useAuth();
   const { isSaved, toggle } = useFavorites();
   const navigate = useNavigate();
@@ -45,7 +47,10 @@ export function FavoriteButton({ item, variant = "default" }: Props) {
     }
   };
 
-  const label = saved ? `Quitar «${item.title}» de favoritos` : `Guardar «${item.title}» en favoritos`;
+  const label =
+    verb === "follow"
+      ? saved ? `Dejar de seguir «${item.title}»` : `Seguir «${item.title}»`
+      : saved ? `Quitar «${item.title}» de favoritos` : `Guardar «${item.title}» en favoritos`;
   const status = failed && (
     <span role="alert" className="font-mono text-[12px]">
       No se pudo guardar. Prueba otra vez.
@@ -68,7 +73,7 @@ export function FavoriteButton({ item, variant = "default" }: Props) {
     <span className="inline-flex flex-wrap items-center gap-2">
       <button type="button" onClick={onClick} aria-pressed={saved} aria-label={label} className={`btn-retro min-h-11 gap-2 px-4 text-[15px] ${tone}`}>
         <Star filled={saved} />
-        {saved ? "Guardado" : "Guardar"}
+        {verb === "follow" ? (saved ? "Siguiendo" : "Seguir") : saved ? "Guardado" : "Guardar"}
       </button>
       {status}
     </span>
