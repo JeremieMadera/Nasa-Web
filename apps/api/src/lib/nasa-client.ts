@@ -3,8 +3,8 @@ import { HttpError } from "./http-error.js";
 
 type Params = Record<string, string | number | undefined>;
 
-/** GET a JSON URL with a timeout, mapping failures to HttpErrors. */
-export async function getJson<T>(base: string, path: string, params: Params = {}): Promise<T> {
+/** GET a URL with a timeout, mapping failures to HttpErrors that name the upstream `source`. */
+async function request(base: string, path: string, params: Params, source: string): Promise<Response> {
   const url = new URL(path, base);
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined) url.searchParams.set(k, String(v));
@@ -15,20 +15,36 @@ export async function getJson<T>(base: string, path: string, params: Params = {}
     res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
   } catch (err) {
     const timedOut = err instanceof Error && err.name === "TimeoutError";
-    throw new HttpError(timedOut ? 504 : 502, timedOut ? "NASA API timed out" : "Could not reach NASA API");
+    throw new HttpError(timedOut ? 504 : 502, timedOut ? `${source} timed out` : `Could not reach ${source}`);
   }
   if (res.status === 429) {
-    throw new HttpError(429, "NASA API rate limit reached. Set a personal NASA_API_KEY (DEMO_KEY allows very few requests).");
+    throw new HttpError(
+      429,
+      url.host === "api.nasa.gov"
+        ? "NASA API rate limit reached. Set a personal NASA_API_KEY (DEMO_KEY allows very few requests)."
+        : `${source} rate limit reached, try again later`,
+    );
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as
-      | { msg?: string; error_message?: string; message?: string; error?: { message?: string } }
+      | { msg?: string; error_message?: string; message?: string; reason?: string; error?: { message?: string } }
       | null;
-    const message = body?.msg ?? body?.error_message ?? body?.error?.message ?? body?.message ?? `NASA API responded ${res.status}`;
-    // 4xx from NASA (bad date, unknown id...) is the caller's problem; everything else is ours.
+    const message =
+      body?.msg ?? body?.error_message ?? body?.error?.message ?? body?.message ?? body?.reason ?? `${source} responded ${res.status}`;
+    // 4xx upstream (bad date, unknown id...) is the caller's problem; everything else is ours.
     throw new HttpError(res.status === 400 || res.status === 404 ? res.status : 502, message);
   }
-  return (await res.json()) as T;
+  return res;
+}
+
+/** GET a JSON URL. */
+export async function getJson<T>(base: string, path: string, params: Params = {}, source = "NASA API"): Promise<T> {
+  return (await (await request(base, path, params, source)).json()) as T;
+}
+
+/** GET a plain-text URL. */
+export async function getText(base: string, path: string, params: Params = {}, source = "NASA API"): Promise<string> {
+  return (await request(base, path, params, source)).text();
 }
 
 /** api.nasa.gov endpoints; the API key never leaves the backend. */
