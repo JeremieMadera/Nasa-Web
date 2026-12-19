@@ -17,7 +17,7 @@ export function PlanetCard({ planet, earth }: { planet: Planet; earth?: Planet }
   ];
 
   return (
-    <article aria-live="polite" className="flex flex-col gap-5 rounded-[18px] border-2 border-ink bg-white p-6 shadow-[5px_5px_0_var(--color-ink)]">
+    <article className="flex flex-col gap-5 rounded-[18px] border-2 border-ink bg-white p-6 shadow-[5px_5px_0_var(--color-ink)]">
       <div className="flex flex-wrap items-center gap-4">
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
           <circle cx="28" cy="28" r="24" fill={planet.color} className="stroke-ink" strokeWidth="3" />

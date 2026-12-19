@@ -8,10 +8,12 @@ import { ErrorBox, Skeleton } from "../components/Status";
 import { RoverPicker } from "../components/mars/RoverPicker";
 import { PhotoGrid } from "../components/mars/PhotoGrid";
 import { PhotoViewer } from "../components/mars/PhotoViewer";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const isRover = (v: string | null): v is Rover => v === "curiosity" || v === "perseverance";
 
 export function MarsPage() {
+  usePageTitle("Fotos desde Marte");
   const [params, setParams] = useSearchParams();
   const rover: Rover = isRover(params.get("rover")) ? (params.get("rover") as Rover) : "curiosity";
   const solParam = params.get("sol");

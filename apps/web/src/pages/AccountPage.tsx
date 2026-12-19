@@ -5,8 +5,10 @@ import { formatDate } from "../lib/format";
 import { FavoritesList } from "../favorites/FavoritesList";
 import { MySites } from "../components/account/MySites";
 import { FollowedAsteroids } from "../components/account/FollowedAsteroids";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export function AccountPage() {
+  usePageTitle("Tu cuenta");
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);

@@ -7,12 +7,14 @@ import { useFetch } from "../hooks/useFetch";
 import { ErrorBox, Skeleton } from "../components/Status";
 import { EpicViewer } from "../components/earth/EpicViewer";
 import { CATEGORIES, OTHER, categoryOf } from "../components/earth/categories";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const EventsMap = lazy(() => import("../components/earth/EventsMap"));
 const PERIODS = [7, 30, 90] as const;
 const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 export function EarthPage() {
+  usePageTitle("La Tierra desde el espacio");
   const [params, setParams] = useSearchParams();
   const epicDate = isDate(params.get("fecha")) ? params.get("fecha")! : undefined;
   const setParam = (k: string, v?: string) => {
