@@ -297,3 +297,20 @@ export interface Place {
 }
 
 export * from "./compare";
+
+/** A saved observing place ("mis lugares de observación"); coordinates rounded to ~1 km. */
+export interface ObservingSite {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  timeZone?: string;
+  createdAt: string;
+}
+
+export interface NewObservingSite {
+  name: string;
+  lat: number;
+  lon: number;
+  timeZone?: string;
+}

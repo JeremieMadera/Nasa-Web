@@ -16,6 +16,7 @@ model User {
   name         String?
   createdAt    DateTime   @default(now())
   favorites    Favorite[]
+  sites        ObservingSite[]
 }
 
 enum FavoriteType {
@@ -40,6 +41,23 @@ model Favorite {
   createdAt  DateTime     @default(now())
 
   @@unique([userId, type, externalId])
+  @@index([userId, createdAt])
+}
+
+/// A place a user observes from ("mis lugares de observación").
+/// Coordinates are rounded to 2 decimals (~1 km) before they are stored.
+model ObservingSite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  lat       Float
+  lon       Float
+  /// IANA zone, when known (from the city search)
+  timeZone  String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lat, lon])
   @@index([userId, createdAt])
 }
 
