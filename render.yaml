@@ -1,0 +1,28 @@
+# Render Blueprint: the API only. The web is on Vercel and the database on Neon (see docs/despliegue.md).
+# Render reads this file when you create a Blueprint from the repository.
+services:
+  - type: web
+    name: nasa-explorer-api # gives https://nasa-explorer-api.onrender.com if the name is free; vercel.json points there
+    runtime: docker
+    plan: free
+    region: virginia # keep it close to the Neon database (AWS us-east-1)
+    branch: main
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      # Vercel's rewrite and Render's own proxy sit in front of the API: two hops to the real client IP.
+      - key: TRUST_PROXY
+        value: "2"
+      # Neon's pooled connection string (host ends in -pooler). Filled in by hand in the dashboard.
+      - key: DATABASE_URL
+        sync: false
+      - key: NASA_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
