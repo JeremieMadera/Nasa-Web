@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { NightOutlook, Tonight } from "@nasa-explorer/shared";
-import { mockApi, renderApp, signedOut } from "../test/utils";
+import { mockApi, renderApp, signedIn, signedOut } from "../test/utils";
 import { HomePage } from "./HomePage";
 
 const TZ = "America/Santiago";
@@ -139,5 +139,42 @@ describe("HomePage · Esta noche", () => {
 
     expect(await screen.findByText(/El servicio del clima no respondió/)).toBeInTheDocument();
     expect(screen.getByText(/No hay pronóstico de nubes para esta fecha/)).toBeInTheDocument();
+  });
+
+  it("switches between my saved places and saves a new one", async () => {
+    localStorage.setItem(PLACE_KEY, JSON.stringify({ name: "Tu ubicación", lat: -33.04, lon: -71.63 }));
+    const casa = { id: "s1", name: "Casa", lat: -33.45, lon: -70.67, timeZone: TZ, createdAt: "2026-12-18T00:00:00Z" };
+    const { calls } = mockApi({
+      ...signedIn,
+      "GET /api/favorites": () => ({ status: 200, body: [] }),
+      "GET /api/neo": () => neo,
+      "GET /api/tonight": () => ({ status: 200, body: tonight() }),
+      "GET /api/sites": () => ({ status: 200, body: [casa] }),
+      "POST /api/sites": (body) => ({ status: 201, body: { ...(body as object), id: "s2", createdAt: "2026-12-18T01:00:00Z" } }),
+    });
+    const user = userEvent.setup();
+    renderApp(<HomePage />);
+
+    const mine = await screen.findByRole("navigation", { name: "Mis lugares" });
+    expect(within(mine).getByRole("button", { name: "Casa" })).toHaveAttribute("aria-pressed", "false");
+
+    // Save where I am now, giving it a name.
+    await user.click(screen.getByRole("button", { name: "☆ Guardar este lugar" }));
+    await user.type(screen.getByLabelText("Nombre del lugar"), "Mirador");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("«Mirador» guardado en tus lugares.")).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Mirador", lat: -33.04, lon: -71.63 });
+    expect(within(mine).getByRole("button", { name: "Mirador" })).toHaveAttribute("aria-pressed", "true");
+
+    // One tap to another saved place.
+    await user.click(within(mine).getByRole("button", { name: "Casa" }));
+    await waitFor(() => expect(calls.some((c) => c.path.startsWith("/api/tonight?lat=-33.45&lon=-70.67"))).toBe(true));
+    expect(within(mine).getByRole("button", { name: "Casa" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("invites signed-out users to sign in to save places", async () => {
+    mockApi({ ...signedOut, "GET /api/neo": () => neo });
+    renderApp(<HomePage />);
+    expect(await screen.findByRole("link", { name: "Entra" })).toHaveAttribute("href", "/entrar?next=%2F");
   });
 });

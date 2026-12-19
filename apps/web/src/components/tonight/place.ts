@@ -33,17 +33,20 @@ export function readPlace(): ChosenPlace | null {
   }
 }
 
+/** Remembers `p` (rounded) as the place to show; returns what was stored. */
+export function storePlace(p: ChosenPlace): ChosenPlace {
+  const rounded = { ...p, lat: round2(p.lat), lon: round2(p.lon) };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(rounded));
+  } catch {
+    // private mode or storage full: it just won't be remembered
+  }
+  return rounded;
+}
+
 export function useChosenPlace() {
   const [place, setPlace] = useState<ChosenPlace | null>(readPlace);
-  const choose = useCallback((p: ChosenPlace) => {
-    const rounded = { ...p, lat: round2(p.lat), lon: round2(p.lon) };
-    try {
-      localStorage.setItem(KEY, JSON.stringify(rounded));
-    } catch {
-      // private mode or storage full: it just won't be remembered
-    }
-    setPlace(rounded);
-  }, []);
+  const choose = useCallback((p: ChosenPlace) => setPlace(storePlace(p)), []);
   return [place, choose] as const;
 }
 

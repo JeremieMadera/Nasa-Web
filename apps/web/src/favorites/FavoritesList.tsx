@@ -7,8 +7,10 @@ import { MODULES } from "../lib/modules";
 import { ErrorBox, Skeleton } from "../components/Status";
 import { RetroPlanet } from "../components/Illustrations";
 
-export function FavoritesList() {
-  const { items, error, reload } = useFavorites();
+/** `exclude` leaves out types shown elsewhere (followed asteroids have their own section). */
+export function FavoritesList({ exclude = [] }: { exclude?: FavoriteType[] }) {
+  const { items: all, error, reload } = useFavorites();
+  const items = all?.filter((f) => !exclude.includes(f.type));
   const [filter, setFilter] = useState<FavoriteType | null>(null);
 
   if (error) return <ErrorBox message={error} onRetry={reload} />;

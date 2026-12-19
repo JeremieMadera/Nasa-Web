@@ -3,6 +3,8 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { formatDate } from "../lib/format";
 import { FavoritesList } from "../favorites/FavoritesList";
+import { MySites } from "../components/account/MySites";
+import { FollowedAsteroids } from "../components/account/FollowedAsteroids";
 
 export function AccountPage() {
   const { user, logout } = useAuth();
@@ -35,9 +37,19 @@ export function AccountPage() {
         </button>
       </header>
 
+      <section aria-labelledby="sites" className="flex flex-col gap-5">
+        <h2 id="sites" className="m-0 text-[36px] font-extrabold tracking-[-0.03em] md:text-[44px]">Mis lugares de observación</h2>
+        <MySites />
+      </section>
+
+      <section aria-labelledby="followed" className="flex flex-col gap-5">
+        <h2 id="followed" className="m-0 text-[36px] font-extrabold tracking-[-0.03em] md:text-[44px]">Asteroides que sigues</h2>
+        <FollowedAsteroids />
+      </section>
+
       <section aria-labelledby="favs" className="flex flex-col gap-5">
-        <h2 id="favs" className="m-0 text-[44px] font-extrabold tracking-[-0.03em]">Tus favoritos</h2>
-        <FavoritesList />
+        <h2 id="favs" className="m-0 text-[36px] font-extrabold tracking-[-0.03em] md:text-[44px]">Tus favoritos</h2>
+        <FavoritesList exclude={["ASTEROID"]} />
       </section>
     </div>
   );

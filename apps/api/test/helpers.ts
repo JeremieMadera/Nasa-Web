@@ -8,7 +8,7 @@ export { app, prisma };
 
 /** Empty the tables the tests write to (planets stay: they are seeded once). */
 export async function resetDb() {
-  await prisma.$executeRawUnsafe(`TRUNCATE "Favorite", "User", "ApiCache" CASCADE`);
+  await prisma.$executeRawUnsafe(`TRUNCATE "ObservingSite", "Favorite", "User", "ApiCache" CASCADE`);
   clearMemoryCache();
 }
 

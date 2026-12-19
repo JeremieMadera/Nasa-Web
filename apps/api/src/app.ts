@@ -11,6 +11,7 @@ import { neoRouter } from "./routes/neo.js";
 import { marsRouter } from "./routes/mars.js";
 import { earthRouter } from "./routes/earth.js";
 import { placesRouter, tonightRouter } from "./routes/tonight.js";
+import { sitesRouter } from "./routes/sites.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 
 const app = express();
@@ -49,6 +50,7 @@ app.use("/api/mars", marsRouter);
 app.use("/api/earth", earthRouter);
 app.use("/api/tonight", tonightRouter);
 app.use("/api/places", placesRouter);
+app.use("/api/sites", sitesRouter);
 
 app.use(notFound);
 app.use(errorHandler);
