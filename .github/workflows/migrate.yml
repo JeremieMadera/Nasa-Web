@@ -1,0 +1,55 @@
+name: Migrate production database
+
+# Render's free plan has no pre-deploy command, so migrations and the planet seed run here
+# against Neon. Needs the repository secrets NEON_DATABASE_URL (pooled) and NEON_DIRECT_URL (direct);
+# without them the job is skipped.
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/api/prisma/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: prisma migrate deploy + seed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
+
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$DIRECT_URL" ]; then
+            echo "::notice::NEON_DATABASE_URL / NEON_DIRECT_URL not set: skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.secrets.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Apply migrations and seed the planets
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm run db:deploy

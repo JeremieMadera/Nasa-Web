@@ -16,7 +16,9 @@ import { errorHandler, notFound } from "./middleware/error-handler.js";
 
 const app = express();
 
-app.set("trust proxy", 1); // behind Vite's proxy / a load balancer: real client IP for rate limiting
+// Number of proxies in front of the API, so rate limiting sees the real client IP:
+// 1 behind Vite's proxy or nginx; 2 in production (Vercel's rewrite, then Render's proxy).
+app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") ?? true }));
 app.use(express.json({ limit: "100kb" }));

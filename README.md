@@ -155,6 +155,11 @@ npm run app:up                  # docker compose --profile app up -d --build
 Abre http://localhost:8080. El contenedor `migrate` aplica las migraciones y los datos iniciales antes de que arranque la API.
 Para detenerlo: `npm run app:down`.
 
+## Despliegue
+
+Gratis con Vercel (web), Render (API) y Neon (PostgreSQL); la configuración está en `vercel.json`, `render.yaml` y
+`.github/workflows/migrate.yml`. Paso a paso en [docs/despliegue.md](docs/despliegue.md).
+
 ## Tests
 
 ```bash
