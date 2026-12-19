@@ -1,4 +1,4 @@
-import type { ApiError, Apod, AsteroidFeed, EarthEvent, EpicImage, Favorite, FavoriteType, MarsPhotoPage, NewFavorite, Planet, Rover, RoverInfo, User } from "@nasa-explorer/shared";
+import type { ApiError, Apod, AsteroidFeed, EarthEvent, EpicImage, Favorite, FavoriteType, MarsPhotoPage, NewFavorite, Place, Planet, Rover, RoverInfo, Tonight, User } from "@nasa-explorer/shared";
 
 /** An error response from our API; status lets the UI pick its own wording. */
 export class ApiRequestError extends Error {
@@ -48,6 +48,13 @@ export const api = {
   neo: (start: string, end: string, signal?: AbortSignal) => get<AsteroidFeed>(`/api/neo?start=${start}&end=${end}`, signal),
   epic: (date?: string, signal?: AbortSignal) => get<EpicImage[]>(`/api/earth/epic${date ? `?date=${date}` : ""}`, signal),
   earthEvents: (days: number, signal?: AbortSignal) => get<EarthEvent[]>(`/api/earth/events?days=${days}&limit=200`, signal),
+  tonight: (q: { lat: number; lon: number; date?: string; tz?: string }, signal?: AbortSignal) => {
+    const params = new URLSearchParams({ lat: String(q.lat), lon: String(q.lon) });
+    if (q.date) params.set("date", q.date);
+    if (q.tz) params.set("tz", q.tz);
+    return get<Tonight>(`/api/tonight?${params}`, signal);
+  },
+  places: (query: string, signal?: AbortSignal) => get<Place[]>(`/api/places?q=${encodeURIComponent(query)}`, signal),
   marsRovers: (signal?: AbortSignal) => get<RoverInfo[]>("/api/mars/rovers", signal),
   marsPhotos: (q: { rover: Rover; sol?: number; camera?: string; page?: number }, signal?: AbortSignal) => {
     const params = new URLSearchParams({ rover: q.rover });

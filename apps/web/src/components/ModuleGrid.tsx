@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import { MODULES } from "../lib/modules";
 
-export function ModuleGrid() {
+export function ModuleGrid({ title = "Elige tu misión" }: { title?: string }) {
   return (
     <section aria-labelledby="mods" className="flex flex-col gap-5">
       <h2 id="mods" className="m-0 text-[44px] font-extrabold tracking-[-0.03em]">
-        Elige tu misión
+        {title}
       </h2>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[18px]">
         {MODULES.map((m) => (
