@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Asteroid } from "@nasa-explorer/shared";
+import { compareDistance, compareSize } from "@nasa-explorer/shared";
 import { api } from "../../lib/api";
 import { useFetch } from "../../hooks/useFetch";
 import { addDays, apodToday } from "../../lib/dates";
@@ -19,8 +20,7 @@ export function NearbyTeaser() {
       </h2>
       {closest && (
         <p className="m-0 max-w-[62ch] text-[19px] leading-relaxed">
-          El más cercano, {closest.name},{" "}
-          {closest.missDistanceLunar < 1 ? "pasa más cerca que la Luna" : `pasa a ${fmt(closest.missDistanceLunar, 1)} veces la distancia de la Luna`}.
+          El más cercano, {closest.name}, pasa {compareDistance(closest.missDistanceLunar)} y es {compareSize((closest.diameterMinM + closest.diameterMaxM) / 2)}.
           Casi ninguno se puede ver a simple vista, y “cerca” en el espacio sigue siendo muy lejos.
         </p>
       )}

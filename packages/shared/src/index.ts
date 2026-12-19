@@ -295,3 +295,5 @@ export interface Place {
   lon: number;
   timeZone: string;
 }
+
+export * from "./compare";
