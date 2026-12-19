@@ -89,7 +89,7 @@ describe("HomePage · Esta noche", () => {
     expect(within(see).getByText(/búscalo apenas oscurezca/)).toHaveTextContent("Se va poniendo: búscalo apenas oscurezca, hacia el noroeste, alto en el cielo (53°) a las 21:30.");
     expect(within(see).getByText(/Aparece a las 23:45 por el sur/)).toBeInTheDocument();
     expect(within(see).getByText(/Paso bajo y corto/)).toBeInTheDocument();
-    expect(within(see).getByText(/No se ven esta noche: Mercurio/)).toBeInTheDocument();
+    expect(within(see).getByText(/No se ve esta noche: Mercurio/)).toHaveTextContent("No se ve esta noche: Mercurio (está bajo el horizonte o demasiado cerca del Sol).");
     expect(screen.getByText(/La mejor: el miércoles 23/)).toBeInTheDocument();
   });
 

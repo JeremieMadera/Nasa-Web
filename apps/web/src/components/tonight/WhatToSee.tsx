@@ -134,7 +134,8 @@ export function WhatToSee({ tonight }: { tonight: Tonight }) {
 
       {hidden.length > 0 && (
         <p className="m-0 font-mono text-[13px]">
-          No se ven esta noche: {hidden.map((p) => p.name).join(", ")} (están bajo el horizonte o demasiado cerca del Sol).
+          {hidden.length === 1 ? "No se ve" : "No se ven"} esta noche: {hidden.map((p) => p.name).join(", ")} (
+          {hidden.length === 1 ? "está" : "están"} bajo el horizonte o demasiado cerca del Sol).
         </p>
       )}
     </div>
