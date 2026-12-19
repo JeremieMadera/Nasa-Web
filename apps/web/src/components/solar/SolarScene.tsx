@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line, OrbitControls, Outlines, Stars } from "@react-three/drei";
 import type { Group } from "three";
@@ -24,26 +24,57 @@ interface Props {
 }
 
 export default function SolarScene({ planets, selected, onSelect, onHover, paused }: Props) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+
+  useEffect(() => {
+    const el = wrapper.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Paused or scrolled away, nothing moves on its own: draw only when something changes
+  // (dragging, hovering, a new selection) instead of every frame.
+  const frameloop = paused || !onScreen ? "demand" : "always";
+
   return (
-    <Canvas camera={{ position: [0, 30, 42], fov: 45 }} dpr={[1, 2]}>
-      <color attach="background" args={[INK]} />
-      <ambientLight intensity={0.35} />
-      <pointLight position={[0, 0, 0]} intensity={600} decay={2} />
-      <Stars radius={120} depth={40} count={2500} factor={4} fade speed={0} />
+    <div ref={wrapper} className="h-full w-full">
+      <Canvas camera={{ position: [0, 30, 42], fov: 45 }} dpr={[1, 2]} frameloop={frameloop}>
+        <color attach="background" args={[INK]} />
+        <ambientLight intensity={0.35} />
+        <pointLight position={[0, 0, 0]} intensity={600} decay={2} />
+        <Stars radius={120} depth={40} count={2500} factor={4} fade speed={0} />
 
-      <mesh>
-        <sphereGeometry args={[SUN_RADIUS, 48, 48]} />
-        <meshBasicMaterial color="#F0A92B" />
-        <Outlines thickness={3} color={INK} />
-      </mesh>
+        <mesh
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect("sun");
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            onHover("sun");
+            document.body.style.cursor = "pointer";
+          }}
+          onPointerOut={() => {
+            onHover(null);
+            document.body.style.cursor = "";
+          }}
+        >
+          <sphereGeometry args={[SUN_RADIUS, 48, 48]} />
+          <meshBasicMaterial color="#F0A92B" />
+          <Outlines thickness={selected === "sun" ? 5 : 3} color={selected === "sun" ? "#F3E9D7" : INK} />
+        </mesh>
 
-      {planets.map((p) => (
-        <Orbit key={p.slug} planet={p} selected={p.slug === selected} onSelect={onSelect} onHover={onHover} paused={paused} />
-      ))}
+        {planets.map((p) => (
+          <Orbit key={p.slug} planet={p} selected={p.slug === selected} onSelect={onSelect} onHover={onHover} paused={paused} />
+        ))}
 
-      <FitCamera />
-      <OrbitControls enablePan={false} minDistance={8} maxDistance={140} maxPolarAngle={Math.PI * 0.49} />
-    </Canvas>
+        <FitCamera />
+        <OrbitControls enablePan={false} minDistance={8} maxDistance={140} maxPolarAngle={Math.PI * 0.49} />
+      </Canvas>
+    </div>
   );
 }
 
@@ -59,11 +90,13 @@ interface OrbitProps {
 function FitCamera() {
   const camera = useThree((s) => s.camera);
   const aspect = useThree((s) => s.size.width / s.size.height);
+  const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     const k = Math.min(2.6, Math.max(1, 1.5 / aspect));
     camera.position.set(0, 30 * k, 42 * k);
     camera.lookAt(0, 0, 0);
-  }, [camera, aspect]);
+    invalidate(); // needed when drawing on demand
+  }, [camera, aspect, invalidate]);
   return null;
 }
 

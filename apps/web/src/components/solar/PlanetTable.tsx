@@ -1,5 +1,6 @@
 import type { Planet } from "@nasa-explorer/shared";
 import { PLANET_TYPE, fmt, formatPeriodDays, formatRotation } from "../../lib/format";
+import { SUN } from "./SunCard";
 
 export function PlanetTable({ planets }: { planets: Planet[] }) {
   return (
@@ -12,12 +13,25 @@ export function PlanetTable({ planets }: { planets: Planet[] }) {
         <table className="w-full min-w-[900px] border-collapse text-left text-[15px]">
           <thead className="bg-cream font-mono text-[12px]">
             <tr>
-              {["Planeta", "Tipo", "Diámetro (km)", "Masa (10²⁴ kg)", "Distancia (M km)", "Año", "Rotación", "Lunas", "Temp. (°C)", "Gravedad (m/s²)"].map((h) => (
+              {["Cuerpo", "Tipo", "Diámetro (km)", "Masa (10²⁴ kg)", "Distancia (M km)", "Año", "Rotación", "Lunas", "Temp. (°C)", "Gravedad (m/s²)"].map((h) => (
                 <th key={h} scope="col" className="px-4 py-3 font-medium">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
+            {/* The Sun has no orbit, distance from itself or moons. */}
+            <tr className="bg-mustard/15">
+              <th scope="row" className="px-4 py-3 font-extrabold">{SUN.name}</th>
+              <td className="px-4 py-3">Estrella</td>
+              <td className="px-4 py-3 text-right tabular-nums">{fmt(SUN.diameterKm)}</td>
+              <td className="px-4 py-3 text-right tabular-nums">{fmt(SUN.massE24)}</td>
+              <td className="px-4 py-3 text-right tabular-nums">—</td>
+              <td className="px-4 py-3">—</td>
+              <td className="px-4 py-3">{SUN.rotation}</td>
+              <td className="px-4 py-3 text-right tabular-nums">—</td>
+              <td className="px-4 py-3 text-right tabular-nums">{fmt(SUN.surfaceTemperatureC)}</td>
+              <td className="px-4 py-3 text-right tabular-nums">{fmt(SUN.gravity)}</td>
+            </tr>
             {planets.map((p) => (
               <tr key={p.slug} className="border-t border-ink/15">
                 <th scope="row" className="px-4 py-3 font-extrabold">{p.name}</th>
@@ -35,7 +49,7 @@ export function PlanetTable({ planets }: { planets: Planet[] }) {
           </tbody>
         </table>
       </div>
-      <p className="m-0 border-t-2 border-ink px-6 py-3 font-mono text-[12px]">Fuente: NASA Planetary Fact Sheet. El número de lunas cambia cuando se confirman lunas nuevas.</p>
+      <p className="m-0 border-t-2 border-ink px-6 py-3 font-mono text-[12px]">Fuente: NASA Planetary Fact Sheet y Sun Fact Sheet. Para el Sol, la temperatura es la de la superficie. El número de lunas cambia cuando se confirman lunas nuevas.</p>
     </details>
   );
 }

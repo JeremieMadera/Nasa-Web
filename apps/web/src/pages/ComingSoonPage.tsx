@@ -1,8 +1,10 @@
 import { Link } from "react-router";
 import type { ModuleInfo } from "../lib/modules";
 import { RetroPlanet } from "../components/Illustrations";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export function ComingSoonPage({ module }: { module: ModuleInfo }) {
+  usePageTitle(module.title);
   return (
     <section className="flex flex-wrap items-center gap-12 py-8">
       <div className="flex flex-[1_1_420px] flex-col items-start gap-5">
@@ -19,6 +21,7 @@ export function ComingSoonPage({ module }: { module: ModuleInfo }) {
 }
 
 export function NotFoundPage() {
+  usePageTitle("Página no encontrada");
   return (
     <section className="flex flex-col items-start gap-5 py-16">
       <p className="m-0 font-mono text-[13px]">ERROR 404</p>

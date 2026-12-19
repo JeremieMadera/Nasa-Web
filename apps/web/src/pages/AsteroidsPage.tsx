@@ -9,6 +9,7 @@ import { ApproachChart } from "../components/neo/ApproachChart";
 import { AsteroidTable } from "../components/neo/AsteroidTable";
 import { AsteroidCard } from "../components/neo/AsteroidCard";
 import type { Asteroid } from "@nasa-explorer/shared";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const DAYS = 7; // NeoWs allows at most 7 days per request
 const CLOSEST = 6;
@@ -23,6 +24,7 @@ export function featured(asteroids: Asteroid[]): Asteroid[] {
 const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
 export function AsteroidsPage() {
+  usePageTitle("Lo que pasa cerca");
   const [params, setParams] = useSearchParams();
   const today = apodToday();
   const start = isDate(params.get("desde")) ? params.get("desde")! : today;

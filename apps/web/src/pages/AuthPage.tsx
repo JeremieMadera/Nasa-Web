@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { safeNext } from "../auth/safeNext";
 import { ApiRequestError } from "../lib/api";
 import { RetroPlanet } from "../components/Illustrations";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 type Mode = "login" | "register";
 
@@ -28,6 +29,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
   const copy = COPY[mode];
+  usePageTitle(copy.title);
   const id = useId();
 
   const [email, setEmail] = useState("");

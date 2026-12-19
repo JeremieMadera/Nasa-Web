@@ -9,10 +9,12 @@ import { RetroPlanet } from "../components/Illustrations";
 import { ErrorBox, Skeleton } from "../components/Status";
 import { FavoriteButton } from "../favorites/FavoriteButton";
 import { apodFavorite } from "../favorites/items";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const ARCHIVE_DAYS = 12;
 
 export function AstronomyPage() {
+  usePageTitle("Imagen del día");
   const [params, setParams] = useSearchParams();
   const today = apodToday();
   const requested = params.get("fecha");
