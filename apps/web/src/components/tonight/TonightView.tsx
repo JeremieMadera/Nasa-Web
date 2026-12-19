@@ -5,6 +5,7 @@ import { VERDICTS, formatNight } from "../../lib/sky";
 import { formatLong } from "../../lib/dates";
 import { Skeleton } from "../Status";
 import { LocationPicker } from "./LocationPicker";
+import { SavedPlaces } from "./SavedPlaces";
 import { CloudChart } from "./CloudChart";
 import { WhatToSee } from "./WhatToSee";
 import { NightStrip } from "./NightStrip";
@@ -118,7 +119,8 @@ export function TonightView() {
           </p>
         </div>
       )}
-      <LocationPicker place={place} onChange={setPlace} />
+      <LocationPicker key={place ? `${place.lat},${place.lon}` : "none"} place={place} onChange={setPlace} />
+      <SavedPlaces place={place} onPick={setPlace} />
       {place && <Results place={place} date={date} setDate={setDate} />}
     </div>
   );
