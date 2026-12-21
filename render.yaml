@@ -2,7 +2,7 @@
 # Render reads this file when you create a Blueprint from the repository.
 services:
   - type: web
-    name: nasa-explorer-api # gives https://nasa-explorer-api.onrender.com if the name is free; vercel.json points there
+    name: nasa-explorer-api # that address was taken, so Render gave https://nasa-explorer-api-n5lo.onrender.com; vercel.json points there
     runtime: docker
     plan: free
     region: virginia # keep it close to the Neon database (AWS us-east-1)
