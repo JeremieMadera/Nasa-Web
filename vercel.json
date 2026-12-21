@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://nasa-explorer-api.onrender.com/api/:path*"
+      "destination": "https://nasa-explorer-api-n5lo.onrender.com/api/:path*"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
